@@ -1,0 +1,15 @@
+\begin{tabularx}{\linewidth}{@{}llYrl@{}}
+\toprule
+Domain & Type & Question & $|$gold$|$ & Ground truth \\
+\midrule
+MTG & explicit & every card with the toxic keyword & 37 & query on the snapshot \\
+MTG & explicit & every card whose rules text says ``proliferate'' & 96 & query on the snapshot \\
+MTG & relational & every New Phyrexia card reprinted in a main set since 2020 & 70 & query on the snapshot \\
+MTG & relational & every card banned in Modern but legal in Legacy & 41 & query on the snapshot \\
+MTG & semantic & every \emph{Phyrexia: All Will Be One} card that can remove an opponent's permanent & 46 & 2 judges on 271, $\kappa = 1.00$ \\
+MTG & semantic & every \emph{Dominaria United} card related to Phyrexia (written definition) & 56 & 2 judges on 271, $\kappa = 0.97$ \\
+Papers & explicit & every Percy Liang paper with a 2023 version & 37 & OpenAlex filter, merged \\
+Papers & relational & every paper co-authored by Liang and Manning, 2018--2025 & 16 & OpenAlex filter, merged \\
+Papers & semantic & every Liang paper (2020--2025) that introduces a benchmark or dataset & 45 & 2 judges on 173, $\kappa = 0.83$ \\
+\bottomrule
+\end{tabularx}

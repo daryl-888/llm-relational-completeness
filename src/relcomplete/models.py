@@ -144,10 +144,13 @@ def prompt_hash(messages: list[dict]) -> str:
 def claude_cli(model: str, messages: list[dict], timeout: int = 600) -> dict:
     """One headless Claude Code call: our system prompt, no tools, no MCP, no settings, no saved session.
 
+    A multi-turn conversation (the search agent) is sent as one transcript prompt.
+
     The CLI has no temperature option, so these runs are not forced to temperature 0.
     """
     system = next(m["content"] for m in messages if m["role"] == "system")
-    user = next(m["content"] for m in messages if m["role"] == "user")
+    turns = [m for m in messages if m["role"] != "system"]
+    user = turns[0]["content"] if len(turns) == 1 else transcript(turns)
     cmd = ["claude", "-p", "--model", model, "--system-prompt", system, "--tools", "", "--strict-mcp-config",
            "--setting-sources", "", "--disable-slash-commands", "--no-session-persistence",
            "--output-format", "json"]
@@ -165,6 +168,14 @@ def claude_cli(model: str, messages: list[dict], timeout: int = 600) -> dict:
             "cli": {k: r.get(k) for k in ("duration_ms", "duration_api_ms", "num_turns", "terminal_reason",
                                           "session_id")},
             "cost_usd": r.get("total_cost_usd")}  # list-price equivalent; a subscription is not billed per call
+
+
+def transcript(turns: list[dict]) -> str:
+    """A multi-turn conversation as one prompt, for the CLI, which takes a single user message."""
+    parts = ["This is a conversation in progress. Your earlier messages are marked ASSISTANT; the user's messages "
+             "and tool results are marked USER. Write only the next ASSISTANT message."]
+    parts += [f"=== {m['role'].upper()} ===\n{m['content']}" for m in turns]
+    return "\n\n".join(parts)
 
 
 def is_blocked(error: str | None = None, finish_reason: str | None = None) -> bool:

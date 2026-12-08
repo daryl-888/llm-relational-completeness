@@ -1,0 +1,75 @@
+{
+ "created_at": "2026-12-08T17:50:23+00:00",
+ "model": "claude-cli/claude-haiku-5-5",
+ "variant": "direct",
+ "repeat": 0,
+ "max_tokens": 32768,
+ "command": [
+  "/home/daryl/Projects/Repos/llm-relational-completeness/.venv/bin/python",
+  "scripts/run.py",
+  "--bench",
+  "data/sizegrid_v1",
+  "--model",
+  "claude-cli/claude-haiku-5-5",
+  "--limit",
+  "21",
+  "--workers",
+  "3",
+  "--out",
+  "results/sizegrid_v1"
+ ],
+ "n_questions": 21,
+ "question_ids_sha256": "6006b0dd563da38edd751c30065d99fbdc1fd91eb4d82c1c76e873ee00daee10",
+ "question_ids": [
+  "size-g005-n1000-s0",
+  "size-g010-n1000-s0",
+  "size-g020-n1000-s0",
+  "size-g050-n1000-s0",
+  "size-g100-n1000-s0",
+  "size-g200-n1000-s0",
+  "size-g500-n1000-s0",
+  "size-g005-n2000-s0",
+  "size-g010-n2000-s0",
+  "size-g020-n2000-s0",
+  "size-g050-n2000-s0",
+  "size-g100-n2000-s0",
+  "size-g200-n2000-s0",
+  "size-g500-n2000-s0",
+  "size-g005-n4000-s0",
+  "size-g010-n4000-s0",
+  "size-g020-n4000-s0",
+  "size-g050-n4000-s0",
+  "size-g100-n4000-s0",
+  "size-g200-n4000-s0",
+  "size-g500-n4000-s0"
+ ],
+ "benchmark": {
+  "path": "data/sizegrid_v1",
+  "sha256": "20ab07663a6c817b06cdf6c22042d799a623cbd1866ee6c98a0b6fd7caf6f33e"
+ },
+ "code_sha256": "b4f3819433a97271f386d58d78659743f5f619134ab9878385ceb38ec4a61974",
+ "git": {
+  "commit": "563134e3e64daddf857151b18ae503d5733d7692",
+  "dirty": true
+ },
+ "prompts": {
+  "system": "You answer questions about data precisely and follow the requested output format exactly.",
+  "variants": {
+   "direct": null,
+   "exhaustive": "Your answer must be complete: include every item that satisfies the question, not a sample of them, and do not stop early. Do not include anything that does not satisfy it.",
+   "rowwise": "Before answering, go through the records one at a time and note whether each one qualifies. Then give the final answer."
+  },
+  "rowwise_parametric": "Before answering, systematically enumerate every candidate in the category and check each one against the condition. Then give the final answer."
+ },
+ "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+ "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+ "packages": {
+  "openai": "3.29.0",
+  "faker": "40.43.0",
+  "pandas": "3.0.6",
+  "periodictable": "2.1.0",
+  "rank-bm25": "0.2.2",
+  "matplotlib": "3.11.2"
+ },
+ "claude_cli_version": "2.1.296 (Claude Code)"
+}

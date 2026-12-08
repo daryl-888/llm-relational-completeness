@@ -1,0 +1,280 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!50!black]{hyperref}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=*}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\input{generated/status_numbers.tex}
+\pagestyle{plain}
+
+\begin{document}
+{\Large\textbf{Status: set completeness in LLMs and search agents}}\par
+\vspace{2pt}
+Daryl Alfaro \quad\textbullet\quad 8 December 2026 \quad\textbullet\quad phase 2 progress since Dr.\ Wen's note
+of 27 October; companion to \texttt{proposal\_v2.pdf}\par
+\vspace{-2pt}\rule{\linewidth}{0.4pt}
+
+\textbf{The question.} Can an LLM or agent return the \emph{complete} set of entities that satisfy a condition when
+the information exists but is not handed to it as a database?
+
+\textbf{Where we stand, in brief.}
+\begin{itemize}
+\item \textbf{All five deliverables now have a first version.} The proposal and related work were done in November;
+today added the crossed answer-size experiment, \nRealTasks{} real-world tasks with complete gold sets in two
+domains, and a pilot of the same questions across four access settings, all with three Claude models (Haiku,
+Sonnet and Opus 5.5).
+\item \textbf{Answer size matters beyond independent errors, mainly in long inputs, and the models differ.} At
+fixed table size, each item's odds of being missed rise \sgORgHaiku$\times$ per doubling of answer size for Haiku
+(\sgORgCIHaiku) and \sgORgSonnet$\times$ for Sonnet (\sgORgCISonnet), and for both the effect grows with table size.
+Sonnet's misses are silent truncation: asked for 500 rows of a 4{,}000-row table, it returned lists of
+\sgBigLensSonnet{} IDs, each well-formed and ending normally, and missed \sgMissBigSonnet\% of the items. Opus is
+near the ceiling: \sgMissedOpus{} of \sgItemsOpus{} gold items missed in all its answers, none wrong.
+\item \textbf{Search is where completeness breaks, partly through the tool and partly through the agent.} With
+the evidence in the prompt (A, B) mean recall was \pilotRecallA{} and \pilotRecallB; a search agent over the same
+collection (C) reached \pilotRecallC. Most of what it lost was never shown to it, and the worst case was the tool:
+plain BM25 buried the set pages a reprint question needs. With that fixed (index v2), recall rose to
+\pilotRecallCtwo{} and the reprint task from 0.04 to 0.79. What remains is the agent's: \srchTwoNamed{} of the
+\srchTwoLost{} items it still lost were named on a page it had seen, but it never opened the page showing they
+qualify. It answered with budget left in \srchTwoEarly{} of \srchTwoRuns{} tasks, and where it missed many items its
+estimate of the set's size stayed near the size of its own answer, far below the truth (\srchTwoPhyEst{} instead of \goldPhy{} on one
+task, in both samples).
+\item \textbf{A larger model searches better on judgment tasks, and knows better when it is incomplete.} With the
+evidence in the prompt, all three models recalled 0.97--0.99 on the explicit and relational tasks. With search,
+semantic-task recall was \modelRecallHaikuCtwoSem{} for Haiku, \modelRecallSonnetCtwoSem{} for Sonnet and
+\modelRecallOpusCtwoSem{} for Opus, which used \srchOpusRemCalls--\srchOpusPhyCalls{} of its 30 calls on those tasks.
+Opus's estimate of the set's size was near the truth (\srchOpusPhyEst{} for a set of \goldPhy, having listed
+\srchOpusPhyFound). Haiku's and Sonnet's stayed near their own answers (\srchTwoPhyEst{} and \srchSonnetPhyEst). In
+every model most lost items (\srchHaikuNamed{} of \srchHaikuLost, \srchSonnetNamed{} of \srchSonnetLost,
+\srchOpusNamed{} of \srchOpusLost) were named on a page the agent had seen, but it never opened the page that would
+show they qualify.
+\item \textbf{Exact answers stay rare:} across settings A--C, \modelExactHaiku, \modelExactSonnet{} and
+\modelExactOpus{} of 18 answers were exactly right for Haiku, Sonnet and Opus, although recall was mostly above 0.9.
+\item \textbf{Live web search (a finding):} Haiku with web search reached mean recall \webHaikuRecall. It mostly
+rewrote the question as a query on Scryfall's own card search (in \webHaikuScryRuns{} of 6 tasks). On the open web
+this domain has a structured database, so the result measures query writing more than reading.
+\item \textbf{The closest new paper is MExAS} (Zhang, Roth and Wolfson, 30 November): exhaustive agentic search over
+closed corpora, best F1 64.4\%. It confirms that search is the hard part, but does not cross answer size with input
+size, separate condition types, or put the same gold set behind different access settings (\S5).
+\end{itemize}
+
+\section*{1. Deliverables}
+{\small
+\begin{tabularx}{\linewidth}{@{}L{4.2cm}L{2.1cm}Y@{}}
+\toprule
+Deliverable (Dr.\ Wen's note) & Status & What exists \\
+\midrule
+1. Revised benchmark proposal & draft done & \texttt{report/proposal\_v2.pdf}: taxonomy, data sources, ground truth, access
+settings P/A/B/C, metrics, power analysis \\
+2. Real-world tasks with verified answers & first set & 6 Magic: The Gathering tasks and 3 publication tasks, each
+explicit / relational / semantic, gold sets from pinned snapshots (\S3) \\
+3. Pilot across access settings & first run, 3 models & The 6 MTG tasks in settings P, A, B, C with Claude Haiku,
+Sonnet and Opus 5.5; search with two index versions; one web-search run (\S4) \\
+4. Rigorous answer-size experiment & run, 3 models & 21-cell crossed design, \sgAnswersHaiku{} answers per model
+(\S2) \\
+5. Related-work analysis & done (Nov.), update due & \texttt{report/related\_work\_v2.pdf}; the WideSearch gold-table
+analysis. Five papers from November and December still to add (\S5) \\
+\bottomrule
+\end{tabularx}}
+
+\section*{2. Answer size, separated from table size (deliverable 4)}
+Answer size $g$ from 5 to 500 is crossed with table size $N$ = 1{,}000--4{,}000 rows, \sgPerMin--\sgPerMax{}
+independent synthetic tables per cell, CSV, answers are row IDs (so a 500-item answer is about 3{,}000 output
+tokens; no answer hit the output limit). Claude Haiku, Sonnet and Opus 5.5 answered the same \sgAnswersHaiku{}
+questions (\sgTokensHaiku M input tokens per model; \$\sgCostHaiku, \$\sgCostSonnet{} and \$\sgCostOpus{} at list
+price). Cells show the share of gold items missed and, in brackets, the exactly correct answers:
+
+\begin{center}\small\input{generated/status_sizegrid.tex}\end{center}
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Odds ratio of a miss, per doubling (95\% CI) & Haiku 5.5 & Sonnet 5.5 & Opus 5.5 \\
+\midrule
+Answer size $g$ & \sgORgHaiku{} (\sgORgCIHaiku) & \sgORgSonnet{} (\sgORgCISonnet) & \sgORgOpus{} (\sgORgCIOpus) \\
+Table size $N$ & \sgORNHaiku{} (\sgORNCIHaiku) & \sgORNSonnet{} (\sgORNCISonnet) & \sgORNOpus{} (\sgORNCIOpus) \\
+Growth of the $g$ effect per doubling of $N$ & \sgIntGNHaiku{} (\sgIntGNCIHaiku) & \sgIntGNSonnet{}
+(\sgIntGNCISonnet) & \sgIntGNOpus{} (\sgIntGNCIOpus) \\
+Answer size $g$, collapsed answers left out & \sgSensGHaiku{} (\sgSensGCIHaiku) & \sgSensGSonnet{}
+(\sgSensGCISonnet) & \sgSensGOpus{} (\sgSensGCIOpus) \\
+\midrule
+Gold items missed, of \sgItemsHaiku & \sgMissedHaiku & \sgMissedSonnet & \sgMissedOpus \\
+Wrong or made-up IDs & \sgWrongHaiku & \sgWrongSonnet & \sgWrongOpus \\
+Exact answers, of \sgAnswersHaiku & \sgExactHaiku & \sgExactSonnet & \sgExactOpus \\
+Collapsed answers (under half listed) & \sgCollapsedHaiku & \sgCollapsedSonnet & \sgCollapsedOpus \\
+\bottomrule
+\end{tabular}\end{center}
+
+\begin{itemize}
+\item \textbf{Beta-binomial regression} of each answer's missed count (misses may clump within an answer).
+Independent errors with a constant per-item rate would give 1 for answer size. Haiku's and Sonnet's intervals
+exclude 1. Opus's does not, but it missed too few items for the effect to be estimated well. Errors are
+omissions: wrong or made-up IDs are rare in every model.
+\item \textbf{Answer size and table size interact} for Haiku and Sonnet: long answers are nearly free in short
+inputs and costly in long ones. For Sonnet, table size alone has no clear effect at $g=50$ (\sgIntNSonnet,
+\sgIntNCISonnet); what costs is a long answer from a long input.
+\item \textbf{Sonnet truncates silently.} Asked for 500 rows of a 4{,}000-row table, its five answers listed
+\sgBigLensSonnet{} IDs. Each was plain, well-formed JSON that ended normally, with nothing saying it was partial;
+\sgCollapsedSonnet{} listed under half. Without those three, its answer-size odds ratio is still \sgSensGSonnet.
+Haiku's one collapsed answer listed \sgCollapsedWhatHaiku. Opus listed \sgBigLensOpus{} in the same cell.
+\end{itemize}
+\begin{center}\includegraphics[width=0.9\linewidth]{generated/fig_sizegrid.pdf}\end{center}
+
+\section*{3. Real-world tasks with complete gold sets (deliverable 2)}
+\begin{center}\small\input{generated/status_gold.tex}\end{center}
+\begin{itemize}
+\item \textbf{MTG:} Scryfall bulk files of 8 December 2026, pinned by SHA-256; 32{,}749 paper cards. Explicit and
+relational gold sets are queries on the snapshot. Semantic gold sets: two judges (Claude Sonnet 5.5 and Claude Opus
+5.5) labelled \emph{every} card of the set against the written definition; the pool is the whole set, so nothing
+outside it can be missed.
+\item \textbf{Publications:} OpenAlex (CC0), pulled with keyless filter queries. Real bibliographic data is messy,
+and the gold sets had to handle it: a preprint and its published version are often separate records (about 8\%
+here), some papers appear under two different titles (title matching cannot merge those), and list results show
+only the first 100 authors, so co-authorship must come from OpenAlex's own filter.
+\item \textbf{Adjudication, checked against the sources.} Claude Opus 5.5 decided the 3 MTG and 11 publication
+disagreements, each checked against its source; the source is recorded in \texttt{adjudication.csv}. The sources are the card text in the snapshot, Wizards of the
+Coast's official story pages and the arXiv abstracts. The check changed 3 decisions. Two papers now count because
+their abstracts name a new dataset (GINC, GitHub-Python). \emph{Citizen's Arrest} now counts, for consistency with
+\emph{Temporary Lockdown}, which both judges counted for the same allusion to the sleeper agents. A word search of
+every \emph{Dominaria United} card's text supports the agreed Phyrexia labels: the 5 counted cards without a
+matching word each name a Phyrexian character, the Phyrexian invasion or the sleeper agents.
+\end{itemize}
+
+\section*{4. Pilot: one gold set, four access settings (deliverable 3)}
+P: the question only. A: a pool of 271--450 candidates (the gold set plus distractors) as CSV tables. B: the same
+pool as shuffled card, set and format pages; facts a relational condition needs are on separate pages (a card's
+reprints only on set pages, its bans only on format pages). C: a search agent with \texttt{search} (BM25, 10 results
+per page) and \texttt{read} over all 33{,}391 pages, 30 calls, deciding itself when to stop and estimating how many
+items exist. Index v1 is plain BM25; v2 adds a score for the page title (below). Recall, with \checkmark{} for an
+exactly correct answer (Claude Haiku 5.5):
+
+\begin{center}\footnotesize\input{generated/status_pilot.tex}\end{center}
+
+\textbf{Where the search agent lost items.} ``Never shown'': no page proving the item qualifies (its card page; for
+the reprint task a 2020-or-later set page listing it; for the ban task the Modern page) was ever shown to the agent
+with the item on it. ``Shown, left out'': such a page was shown, and the agent still omitted the item.
+
+\smallskip
+{\footnotesize\textit{Index v1 (plain BM25):}\par
+\begin{center}\input{generated/status_search_C.tex}\end{center}
+\textit{Index v2 (BM25 plus a title score):}\par
+\begin{center}\input{generated/status_search_C2.tex}\end{center}}
+
+\begin{itemize}
+\item \textbf{Memory alone (P) is no substitute:} mean recall \pilotRecallP. The model listed nothing for 2 of
+the 6 tasks and a handful of cards for the others.
+\item \textbf{A vs B} isolates reading unstructured pages. B was below A on three tasks (by up to 0.16, on the
+removal task), equal on two and above on one. Differences of that size are not yet distinguishable from noise: two
+samples of the same setting agreed on recall in only \repSame{} of \repPairs{} task--setting pairs (largest
+difference \repMaxDiff). The Claude CLI cannot fix the temperature.
+\item \textbf{The tool.} Plain BM25 ranks long pages (a set page lists hundreds of cards) far below short ones: for a
+query that is exactly the set's name, the \emph{Dominaria United} page ranked 576th and the \emph{Commander Masters}
+page 3{,}130th. On the reprint task the v1 agent read the New Phyrexia page, could not find the later sets' pages,
+and answered \srchOneNphFound{} of \goldNph, estimating that \srchOneNphEst{} existed, while writing that its list ``may be incomplete''. With the title
+score both pages rank first, and the v2 agent read eight more set pages and found \srchTwoNphFound{} of \goldNph.
+\item \textbf{The agent.} The fix did not help the semantic tasks. On the Phyrexia task the v2 agent read the
+\emph{Dominaria United} page, which names every card in the set, answered 19 cards picked by name (\srchTwoPhyFound{} correct)
+after \srchTwoPhyCalls{} of its 30 calls, estimated that \srchTwoPhyEst{} existed (the truth is \goldPhy), and wrote that
+it had not read every card. The v1 agent never found that page, searched card texts instead, and found
+\srchOnePhyFound. Better retrieval changed the agent's strategy, not only what it
+could reach; with index v2, \srchTwoNamed{} of the \srchTwoLost{} lost items were named on a page it had seen.
+\item \textbf{A second sample of the v2 search} (below) gave the same mean recall, \ctwoRecallSTwo. The Phyrexia
+result repeated exactly: the set page, 19 cards picked by name, 10 calls, an estimate of 19. So the change of strategy
+is not noise. The removal task varied most (\ctwoRepMaxDiff{} between samples).
+\end{itemize}
+\begin{center}\footnotesize\input{generated/status_search_repeat.tex}\end{center}
+
+\textbf{Across Claude models.} Mean recall per setting, the four explicit and relational tasks apart from the two
+semantic ones. Sonnet and Opus made the semantic gold labels, so their semantic columns are upper bounds.
+\begin{center}\footnotesize\input{generated/status_models.tex}\end{center}
+\begin{itemize}
+\item \textbf{Memory grows with model size:} recall from memory alone on the explicit and relational tasks was
+\modelRecallHaikuPEr, \modelRecallSonnetPEr{} and \modelRecallOpusPEr.
+\item \textbf{Listing a set is not judging it.} With the evidence in the prompt, Sonnet and Opus missed 4--12\% of
+the semantic items, although the gold labels are largely their own. Judging cards in batches and listing a whole set
+at once give different answers.
+\item \textbf{Search:} Opus used most of its budget and found \srchOpusRemFound{} of 46 removal cards and
+\srchOpusPhyFound{} of \goldPhy{} Phyrexia cards. Haiku found \srchHaikuRemFound{} and \srchHaikuPhyFound; Sonnet
+found \srchSonnetRemFound{} and \srchSonnetPhyFound. But Opus did worst on the reprint task (\srchOpusNphFound{} of
+\goldNph, against \srchHaikuNphFound{} for both others), after \srchOpusNphCalls{} calls. Sonnet answered that task
+after only \srchSonnetNphCalls{} calls.
+\end{itemize}
+
+\textbf{Live web search (a finding, Claude Haiku 5.5).} The same questions, with Claude Code's web search and fetch
+tools and the same 30-call budget, scored against the snapshot taken the same day:
+\begin{center}\footnotesize\input{generated/status_web_Haiku.tex}\end{center}
+The agent wrote Scryfall queries for five tasks, and a keyword query over the set gave full recall on removal.
+On the Phyrexia task its query covered the definition's words in names, types, rules and flavour text, yet 18 of
+the 27 cards it missed contain one of those words: the loss came from reading the result pages, not from the query.
+The reprint task, where it wrote no Scryfall query, came out worst.
+Web results therefore depend on which tools the open web happens to offer; that is why web search stays a finding
+and not a setting.
+
+\section*{5. New related work since November (deliverable 5)}
+\begin{itemize}
+\item \textbf{MExAS} (Zhang, Roth and Wolfson, arXiv 2611.41869, 30 November) is the closest. It has exhaustive-search
+tasks over 10 closed corpora in fact-checking, programming, law and medicine (4.6K--291K documents, answer sets of
+189--11{,}638 items taken from existing dataset labels), and agents with shell access and no web. The best agent,
+Claude Opus 5.5, reaches 64.4\% F1. Given balanced 100-document samples to classify directly, agents score 92.9--94.0\%
+F1: the same gap between reading and searching as our A vs C. Codex agents did not say their search was incomplete
+in 184 of 200 runs.
+\item \textbf{SeekerGym} (arXiv 2604.17143, April) measures how completely an agent retrieves the passages of one
+document, and how well its own estimate of that completeness is calibrated. The best completeness is 42.5\%. This
+matches our ``agent's estimate'' column, but it has no answer step, so items cannot be found and then dropped.
+\item \textbf{Ko-WideSearch} (2606.27595), \textbf{VERITAS} (2606.22783) and \textbf{AgentSearchBench} (2604.22436)
+were found and not yet read.
+\item \textbf{What stays ours.} One complete gold set behind four access settings, so each loss can be put on
+memory, reading, distributed evidence or search. Answer size crossed with input size, against an independent-error
+baseline. Explicit, relational and semantic conditions on real data. For search, item-level attribution of each
+lost item to ``never shown'' or ``shown, left out''. \texttt{related\_work\_v2} needs these five papers added.
+\end{itemize}
+
+\section*{6. Caveats}
+The pilot has three Claude models, run through the CLI with no temperature control, mostly one sample each. Haiku
+has two samples for A, B and the v2 search. Sonnet 5.5 and Opus 5.5
+were the semantic judges, so on the semantic tasks they are graded against their own labels, which makes their
+scores there an upper bound. A human audit of a sample of the labels is planned. The web run is one sample on the
+live web, which changes. The pilot has 6 tasks per domain at most and was used to debug the
+design. Two prompt problems were fixed before the reported runs: setting A at first lacked the set each card was
+printed in, which B's pages showed. Index v2 was built after seeing the v1 runs, so both are reported. The crossed
+experiment has one answer per table and one format (CSV, row IDs); its Wald intervals are approximate, and the
+proposal's parametric-bootstrap calibration is not yet applied.
+
+\section*{7. Next steps}
+\begin{enumerate}
+\item \textbf{Answer size: why Sonnet stops early.} Re-run the largest cells with the answer's size stated, and
+with the answer written in parts, to tell a stopping habit from a limit on long outputs.
+\item \textbf{Search: separate stopping from finding.} Run setting C at 10, 30 and 100 calls, and once with the model
+told the answer's size. If recall rises only when the size is known, the agent's stopping rule is the bottleneck, not
+retrieval.
+\item \textbf{Publication pilot:} pages and a collection for the three publication tasks, then settings A, B and C.
+\item \textbf{Scale the tasks:} 4--6 tasks per condition type and domain. Include Dr.\ Wen's open ``related to
+Phyrexia'' over all cards: 768--1{,}286 candidates, depending on the reading.
+\item \textbf{Web search, as a finding:} the same run with Sonnet and Opus.
+\item \textbf{Independent label audit:} a person checks a random sample of the semantic labels, since Claude
+models both made them and are tested on them.
+\item \textbf{Related work:} read the five new papers and add them to \texttt{related\_work\_v2}. Sharpen the
+contrast with MExAS in the proposal.
+\end{enumerate}
+
+\textbf{Decisions (8 December).}
+\begin{enumerate}
+\item Claude models only: Haiku 5.5, Sonnet 5.5 and Opus 5.5, through the Claude subscription. No other API keys,
+and no OpenAlex key, so publication queries stay at the 200-result keyless limit.
+\item Live web search is reported as a finding from a small run, not as a benchmark setting.
+\item Claude adjudicates judge disagreements, and every decision is checked against its source.
+\item Proposed split with Shiyu: Shiyu leads the publication domain and the related work, and I keep the MTG
+domain, the experiments and the code. Each of us audits a sample of the other's semantic labels.
+\end{enumerate}
+
+\end{document}

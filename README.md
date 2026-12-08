@@ -10,6 +10,7 @@ answers, the raw results for five models, and the paper built from them.
   [report/memo.pdf](report/memo.pdf)
 - **Related work:** [report/related_work_v2.pdf](report/related_work_v2.pdf) for the expanded scope; v1: [report/related_work.pdf](report/related_work.pdf)
 - **Benchmark proposal v2** (set completeness in LLMs and search agents): [report/proposal_v2.pdf](report/proposal_v2.pdf)
+- **Status, 2026-12-08** (phase 2 progress, first results, next steps): [report/status.pdf](report/status.pdf)
 - **Failure cases:** [docs/failure_cases.md](docs/failure_cases.md)
 
 ## Main result (snapshot, 2026-10-13)
@@ -29,7 +30,7 @@ be exhaustive does not help. See the paper for intervals and details.
 ## Quick start
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
-.venv/bin/pytest -q                                   # 40 tests: gold answers, scorer, runner, stats, prompts, report
+.venv/bin/pytest -q                                   # 50 tests: gold answers, scorer, runner, stats, prompts, report, phase 2
 .venv/bin/python scripts/run.py --model mock/oracle   # full pipeline, no API key or cost
 ```
 
@@ -53,7 +54,7 @@ changes when the CLI updates.
 scripts/run_full.sh opencode-go/deepseek-v4-flash      # E1 → E3 → E2 for one model, resuming after usage caps
 .venv/bin/python report/failure_cases.py               # docs/failure_cases.md + its table
 .venv/bin/python report/make_assets.py                 # every table, figure and number in the paper
-cd report && tectonic report.tex && tectonic memo.tex  # PDFs (https://tectonic-typesetting.github.io)
+cd report && for f in report memo related_work related_work_v2 proposal_v2 status; do tectonic $f.tex; done  # PDFs
 ```
 Every table, figure and result number in the paper and memo is generated from `results/full_v0/`; the prose
 quotes numbers through macros in `report/generated/numbers.tex`, so it can't drift from the data.
@@ -64,6 +65,30 @@ quotes numbers through macros in `report/generated/numbers.tex`, so it can't dri
 | E1 | all 500 | direct | main results |
 | E2 | the stratified 100-question subset (every 5th question) | exhaustive, rowwise | does prompting help? |
 | E3 | the same 100 | direct, second independent sample | run-to-run variation |
+
+## Phase 2 (proposal v2): crossed answer sizes and real-world tasks
+**Crossed answer-size experiment.** Answer size g ∈ {5, …, 500} crossed with table size N ∈ {1000, 2000, 4000},
+5 tables per cell, answers are row IDs:
+```bash
+.venv/bin/python scripts/build_sizegrid.py             # data/sizegrid_v1 (105 questions, deterministic)
+.venv/bin/python scripts/run.py --bench data/sizegrid_v1 --out results/sizegrid_v1 --model claude-cli/claude-haiku-5-5
+.venv/bin/python analysis/sizegrid.py                  # analysis/sizegrid.md + figure
+```
+**Real-world tasks and access settings.** Six Magic: The Gathering tasks (explicit, relational, semantic) with
+complete gold sets from a pinned Scryfall snapshot, and three publication tasks from OpenAlex. The same question
+and gold set are posed as P (memory only), A (CSV tables), B (natural-language pages) and C (a search agent over
+the whole 33k-page collection, 30 calls):
+```bash
+# snapshots: Scryfall bulk files and OpenAlex pulls in the git-ignored data/external/ (names and hashes in
+# src/relcomplete/realworld/mtg.py and pubs.py)
+.venv/bin/python scripts/label_semantic.py             # two LLM judges label every pool item of semantic tasks
+.venv/bin/python scripts/build_realworld.py            # data/realworld_v1/tasks*.jsonl (gold names and IDs)
+.venv/bin/python scripts/pilot.py --model claude-cli/claude-haiku-5-5 --settings P A B C
+.venv/bin/python analysis/pilot.py                     # analysis/pilot.md
+```
+Judge disagreements go to `data/realworld_v1/adjudication.csv`; the current decisions there are provisional and
+need a person to confirm them. Scryfall's terms do not allow republishing its data, so the repo holds questions,
+gold names and IDs, and the rebuild code, not the cards.
 
 ## The benchmark
 | Slice | Setting | n | Varies |
@@ -121,12 +146,16 @@ code, a fingerprint of the benchmark, the question IDs, the prompt texts, packag
 - `usage.py`: tokens and cost
 - `provenance.py`: run manifests
 - `report.py`: loading and summarising results
+- `gen/sizegrid.py`: the crossed answer-size design
+- `realworld/`: real-world tasks (`mtg.py`, `pubs.py`), access-setting prompts and scoring (`settings.py`), the
+  search agent (`agent.py`)
 
 **`scripts/`:**
 - `build_benchmark.py`: generates the benchmark
 - `run.py`: runs models on it, resumable
 - `run_full.sh`: the E1/E3/E2 plan for one model
 - `analyze.py`: quick summary tables
+- `build_sizegrid.py`, `build_realworld.py`, `label_semantic.py`, `pilot.py`: phase 2
 
 **`report/`:**
 - `make_assets.py`, `failure_cases.py`: build the paper's tables and figures
@@ -138,5 +167,7 @@ code, a fingerprint of the benchmark, the question IDs, the prompt texts, packag
 - `widesearch.py`: answer sizes and open-set share in WideSearch's CC0 gold tables (downloads a pinned revision
   to the git-ignored `data/external/`; task-type labels in `widesearch_labels.csv`)
 - `power.py`: simulated power of the fully crossed answer-size experiment
+- `sizegrid.py`: results of the crossed answer-size experiment
+- `pilot.py`: results of the real-world pilot across access settings
 
 **`tests/`:** pytest suite.

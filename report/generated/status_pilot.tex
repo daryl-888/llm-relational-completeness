@@ -1,0 +1,14 @@
+\begin{tabularx}{\linewidth}{@{}Yrccccc@{}}
+\toprule
+Task & $|$gold$|$ & P memory & A tables & B pages & C search & C, index v2 \\
+\midrule
+exp.: every card with the toxic keyword & 37 & 0.00 & 1.00\,\checkmark & 0.97 & 0.95 & 1.00\,\checkmark \\
+exp.: every card whose rules text says ``proliferate'' & 96 & 0.04 & 0.99 & 0.99 & 1.00\,\checkmark & 1.00\,\checkmark \\
+rel.: every New Phyrexia card reprinted in a main set since 2020 & 70 & 0.06 & 0.99 & 0.93 & 0.04 & 0.79 \\
+rel.: every card banned in Modern but legal in Legacy & 41 & 0.07 & 0.98 & 0.98 & 0.98 & 0.98 \\
+sem.: every \emph{Phyrexia: All Will Be One} card that can remove an opponent's permanent & 46 & 0.00 & 0.96 & 0.80 & 0.59 & 0.57 \\
+sem.: every \emph{Dominaria United} card related to Phyrexia (written definition) & 56 & 0.02 & 0.80 & 0.84 & 0.68 & 0.32 \\
+\midrule
+Mean recall (exact answers) & & 0.03 (0/6) & 0.95 (1/6) & 0.92 (0/6) & 0.70 (1/6) & 0.77 (2/6) \\
+\bottomrule
+\end{tabularx}

@@ -1,0 +1,13 @@
+\begin{tabularx}{\linewidth}{@{}Yrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{sample 1} & \multicolumn{3}{c@{}}{sample 2} \\
+Task & recall & calls & estimate & recall & calls & estimate \\
+\midrule
+exp.: every card with the toxic keyword & 1.00\,\checkmark & 19 & 37 & 0.92 & 17 & 34 \\
+exp.: every card whose rules text says ``proliferate'' & 1.00\,\checkmark & 11 & 96 & 1.00\,\checkmark & 11 & 96 \\
+rel.: every New Phyrexia card reprinted in a main set since 2020 & 0.79 & 17 & 58 & 0.76 & 16 & 62 \\
+rel.: every card banned in Modern but legal in Legacy & 0.98 & 3 & 41 & 0.98 & 4 & 41 \\
+sem.: every \emph{Phyrexia: All Will Be One} card that can remove an opponent's permanent & 0.57 & 21 & 32 & 0.72 & 29 & 40 \\
+sem.: every \emph{Dominaria United} card related to Phyrexia (written definition) & 0.32 & 11 & 19 & 0.32 & 10 & 19 \\
+\bottomrule
+\end{tabularx}
